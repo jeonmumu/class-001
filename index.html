@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2027학년도 교과 수업 안내 (구글 시트 자동 연동)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Inter", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cover-pattern {
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(at 15% 20%, rgba(56, 189, 248, 0.22) 0px, transparent 50%),
+        radial-gradient(at 85% 15%, rgba(99, 102, 241, 0.24) 0px, transparent 50%);
+    }
+    .tab-active {
+      color: #0f172a;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .bottom-tab-active {
+      color: #0284c7;
+    }
+    .bottom-tab-active .bottom-tab-pill {
+      background-color: #e0f2fe;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-up {
+      animation: sheetUp 0.2s ease-out;
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Compact Header -->
+  <header class="cover-pattern text-white border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5 sm:gap-4">
+        <div>
+          <button id="badge-year" type="button" class="mb-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30 select-none">
+            <i data-lucide="calendar" class="w-3 h-3"></i>
+            <span>2027학년도 1학기</span>
+          </button>
+          <h1 id="site-title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            [과목명] 수업 안내
+          </h1>
+        </div>
+        <div class="flex flex-wrap sm:justify-end items-center gap-x-3 gap-y-1 text-xs text-slate-300 sm:pb-0.5">
+          <span id="meta-teacher" class="inline-flex items-center gap-1">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-sky-300"></i>
+            <span>담당 교사: [선생님 성함]</span>
+          </span>
+          <span id="meta-office" class="inline-flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-300"></i>
+            <span>[본관 2층 교무실]</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Navigation Bar -->
+  <nav class="hidden sm:block sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-6 py-2 flex items-center justify-between">
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="안내 페이지 메뉴">
+        <button type="button" data-tab="notices" role="tab" aria-selected="true" class="nav-tab tab-active flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          <span>공지</span>
+        </button>
+        <button type="button" data-tab="assessments" role="tab" aria-selected="false" class="nav-tab text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>수행평가</span>
+          <span id="assessment-count-badge" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">2</span>
+        </button>
+        <button type="button" data-tab="resources" role="tab" aria-selected="false" class="nav-tab text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          <span>자료실</span>
+        </button>
+        <button type="button" data-tab="schedule" role="tab" aria-selected="false" class="nav-tab text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>일정</span>
+        </button>
+      </div>
+      <span class="text-xs text-slate-400">업데이트 <span id="last-updated-top">2027-03-02</span></span>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-24 sm:pb-10">
+
+    <!-- TAB 1: Notices Only -->
+    <section id="panel-notices" class="tab-panel fade-in">
+      <!-- Search & Category Filters -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
+        <div class="relative w-full sm:w-56 sm:order-2">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="notice-search" type="text" placeholder="공지 검색..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:order-1" id="notice-category-filters">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Notice List -->
+      <div id="notice-list" class="space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: Performance Assessments -->
+    <section id="panel-assessments" class="tab-panel hidden fade-in">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">수행평가</h2>
+          <p class="text-xs text-slate-500 mt-0.5">체크 내역은 이 기기에 자동 저장됩니다.</p>
+        </div>
+        <button type="button" id="btn-reset-checks" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 active:bg-slate-100 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>초기화</span>
+        </button>
+      </div>
+
+      <div id="assessment-list" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: Links & Resources -->
+    <section id="panel-resources" class="tab-panel hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
+        <div class="relative w-full sm:w-56 sm:order-2">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="resource-search" type="text" placeholder="자료·링크 검색..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:order-1" id="resource-category-filters">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div id="resource-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: Semester Schedule -->
+    <section id="panel-schedule" class="tab-panel hidden fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">1학기 주요 일정</h2>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="schedule-type-filters">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5">
+        <div id="schedule-timeline" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 text-xs text-slate-400">
+      <span>마지막 업데이트: <span id="last-updated">2027-03-02</span></span>
+      <span>질문·상담: 쉬는 시간 교무실 방문 또는 자료실 온라인 질문함</span>
+    </footer>
+  </main>
+
+  <!-- Mobile Fixed Bottom Navigation Bar -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom shadow-[0_-4px_16px_rgba(15,23,42,0.06)]" aria-label="모바일 하단 메뉴">
+    <div class="grid grid-cols-4 max-w-md mx-auto px-2 pt-1.5">
+      <button type="button" data-tab="notices" class="mobile-nav-tab bottom-tab-active flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-500 transition">
+        <span class="bottom-tab-pill relative flex items-center justify-center w-11 h-7 rounded-full transition">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+        </span>
+        <span class="text-[11px] font-bold">공지</span>
+      </button>
+      <button type="button" data-tab="assessments" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-500 transition">
+        <span class="bottom-tab-pill relative flex items-center justify-center w-11 h-7 rounded-full transition">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span id="assessment-count-badge-mobile" class="absolute -top-0.5 right-0.5 min-w-[16px] h-4 px-1 text-[10px] leading-4 text-center rounded-full bg-rose-500 text-white font-bold">2</span>
+        </span>
+        <span class="text-[11px] font-bold">수행평가</span>
+      </button>
+      <button type="button" data-tab="resources" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-500 transition">
+        <span class="bottom-tab-pill relative flex items-center justify-center w-11 h-7 rounded-full transition">
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+        </span>
+        <span class="text-[11px] font-bold">자료실</span>
+      </button>
+      <button type="button" data-tab="schedule" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-slate-500 transition">
+        <span class="bottom-tab-pill relative flex items-center justify-center w-11 h-7 rounded-full transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        </span>
+        <span class="text-[11px] font-bold">일정</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Generic Detail Modal (Bottom Sheet on Mobile) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[88vh] sm:max-h-[85vh] flex flex-col shadow-xl border-t sm:border border-slate-200 overflow-hidden sheet-up">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-slate-300"></span>
+      </div>
+      <div class="px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div>
+          <div id="modal-badges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+          <p id="modal-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-close-modal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto text-sm text-slate-700 leading-relaxed space-y-3.5">
+        <!-- Rendered by JS -->
+      </div>
+      <div id="modal-footer" class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 safe-bottom flex items-center justify-between gap-2">
+        <button type="button" id="btn-copy-modal-text" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>내용 복사</span>
+        </button>
+        <button type="button" id="btn-close-modal-bottom" class="flex-1 sm:flex-none px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Google Sheet Sync & Guide Modal -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[88vh] sm:max-h-[85vh] flex flex-col shadow-xl border-t sm:border border-slate-200 overflow-hidden sheet-up">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-900 text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="table-2" class="w-5 h-5 text-emerald-300 shrink-0"></i>
+          <div>
+            <h3 id="teacher-modal-title" class="text-sm sm:text-base font-bold">구글 시트 자동 연동 설정</h3>
+            <p class="text-xs text-slate-300">시트만 수정하면 이 페이지가 자동으로 최신 내용을 불러옵니다.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-teacher-modal" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700">
+        <!-- Live Sync Status Box -->
+        <div id="sync-detail-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">현재 연동 상태</span>
+            <span id="sync-detail-badge" class="px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">샘플 표시 중</span>
+          </div>
+          <p id="sync-detail-message" class="text-slate-600 leading-relaxed">
+            연결된 구글 시트의 공유 설정을 <strong>'링크가 있는 모든 사용자(뷰어)'</strong>로 한 번만 바꾸면 실시간으로 내용이 반영됩니다.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="btn-refresh-sheet" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>지금 시트에서 새로고침</span>
+            </button>
+            <a id="link-open-sheet" href="https://docs.google.com/spreadsheets/d/1jmK-0fFPNufMFyuhWzv6DTS0iX4IZpOpzYQ2IElnc44/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>연결된 구글 시트 열기</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Change Sheet ID Input -->
+        <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
+          <label for="input-sheet-id" class="block text-xs font-bold text-slate-900">다른 구글 시트 연결하기 (URL 또는 시트 ID 입력)</label>
+          <div class="flex gap-2">
+            <input id="input-sheet-id" type="text" placeholder="구글 시트 URL 또는 ID 붙여넣기..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500" />
+            <button type="button" id="btn-save-sheet-id" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white whitespace-nowrap transition">적용</button>
+          </div>
+          <p class="text-[11px] text-slate-500">기본 시트 ID: <code id="current-sheet-id-text" class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">1jmK-0fFPNufMFyuhWzv6DTS0iX4IZpOpzYQ2IElnc44</code></p>
+        </div>
+
+        <!-- Setup Guide -->
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-xs text-sky-900 leading-relaxed space-y-1.5">
+          <strong class="block font-bold">딱 1번만 설정하는 자동 연동 방법</strong>
+          <p>1. 위 <strong>[연결된 구글 시트 열기]</strong>에서 우측 상단 <strong>공유 → 일반 액세스 → '링크가 있는 모든 사용자(뷰어)'</strong>로 설정합니다.</p>
+          <p>2. 이 HTML 파일을 GitHub Pages나 Netlify Drop에 한 번만 올려 학생들에게 링크를 공유합니다.</p>
+          <p>3. 이후에는 HTML을 다시 올릴 필요 없이, Gemini에게 <strong>"구글 시트 공지사항에 새 글 추가해 줘"</strong>라고 말씀하시면 학생 화면에 자동 반영됩니다.</p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2 text-sm">Gemini에게 이렇게 요청해 보세요 (탭하면 복사)</h4>
+          <div id="prompt-examples" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 safe-bottom flex justify-end">
+        <button type="button" id="btn-close-teacher-modal-bottom" class="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg whitespace-nowrap">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">복사되었습니다.</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // [구글 시트 자동 연동 설정]
+    // 아래 DEFAULT_SHEET_ID의 구글 시트(링크 있는 모든 사용자 보기)에서 데이터를 실시간으로 불러옵니다.
+    // =========================================================================
+    const DEFAULT_SHEET_ID = "1jmK-0fFPNufMFyuhWzv6DTS0iX4IZpOpzYQ2IElnc44";
+    const SHEET_TABS = {
+      meta: "기본정보",
+      notices: "공지사항",
+      assessments: "수행평가",
+      resources: "자료실",
+      schedule: "일정"
+    };
+
+    // 시트가 아직 비공개이거나 오프라인일 때 표시되는 기본 샘플 데이터
+    const FALLBACK_DATA = {
+      meta: {
+        yearSemester: "2027학년도 1학기",
+        subjectTitle: "[과목명] 수업 안내",
+        teacher: "담당 교사: [선생님 성함]",
+        office: "[본관 2층 교무실]",
+        lastUpdated: "2027-03-02"
+      },
+      evalRatios: [
+        { label: "1차 지필", pct: 30, color: "bg-slate-800" },
+        { label: "2차 지필", pct: 30, color: "bg-slate-500" },
+        { label: "수행 1차", pct: 20, color: "bg-sky-500" },
+        { label: "수행 2차", pct: 20, color: "bg-emerald-500" }
+      ],
+      notices: [
+        {
+          id: "notice-1",
+          category: "평가계획",
+          pinned: true,
+          showEvalChart: true,
+          date: "2027-03-03",
+          title: "[필독] 2027학년도 1학기 교과 평가계획서 안내",
+          summary: "지필 60% · 수행 40% 반영 비율과 결시자 인정점 처리 기준을 확인하세요.",
+          body: [
+            "2027학년도 1학기 수업 및 평가 운영 계획을 안내합니다. 모든 학생은 평가 비율과 수행평가 유의사항을 반드시 숙지하기 바랍니다.",
+            "• 지필평가(60%): 1차 지필 30%(선택형 70% + 서답형 30%), 2차 지필 30%(선택형 70% + 서답형 30%)",
+            "• 수행평가(40%): 1차 탐구 설계 및 보고서 작성(20%), 2차 주제 발표 및 동료 피드백(20%)",
+            "• 결시자 기준: 수행평가 당일 질병·출석인정 결석 시 증빙서류를 지참하여 등교 후 3일 이내에 담당 교사와 보충 일정을 협의해야 합니다."
+          ],
+          attachments: [
+            { label: "2027_1학기_평가계획서.pdf (샘플)", url: "", type: "PDF" }
+          ]
+        },
+        {
+          id: "notice-2",
+          category: "수업안내",
+          pinned: true,
+          showEvalChart: false,
+          date: "2027-03-04",
+          title: "수업 준비물 및 학습지 포트폴리오 정리 안내",
+          summary: "매 시간 교과서, 필기구, A4 클리어 파일을 지참해 주세요.",
+          body: [
+            "원활한 수업 진행을 위해 매 차시 아래 준비물을 챙겨 주세요.",
+            "1. 교과서 및 개인 필기구(형광펜, 자 포함)",
+            "2. A4 클리어 파일(배부되는 활동지와 탐구 기록지 보관용)",
+            "3. 태블릿 또는 노트북(모둠 탐구 차시에 별도 사전 공지)",
+            "수업 중 작성한 질문 기록과 활동지는 학기 말 세부능력 및 특기사항(세특)의 근거 자료로 활용됩니다."
+          ],
+          attachments: []
+        },
+        {
+          id: "notice-3",
+          category: "수행평가",
+          pinned: false,
+          showEvalChart: false,
+          date: "2027-03-20",
+          title: "수행평가 보고서 출처 표기 및 AI 활용 기준",
+          summary: "자료 출처 표기 방법과 생성형 AI 사용 가능 범위를 안내합니다.",
+          body: [
+            "탐구 보고서 및 발표 자료 작성 시 정직한 연구 윤리를 지켜 주세요.",
+            "• 출처 표기: 도서, 논문, 웹사이트, 공공데이터를 인용할 때는 글 말미에 출처(제목, 기관/저자, 링크)를 반드시 밝힙니다.",
+            "• 생성형 AI 활용 원칙: 배경지식 검색이나 맞춤법 점검에는 보조 도구로 활용할 수 있으나, 본인의 사고 과정 없이 AI가 작성한 문장을 그대로 복사해 제출하는 것은 금지됩니다."
+          ],
+          attachments: [
+            { label: "출처_표기_예시_가이드.pdf (샘플)", url: "", type: "PDF" }
+          ]
+        },
+        {
+          id: "notice-4",
+          category: "일정변경",
+          pinned: false,
+          showEvalChart: false,
+          date: "2027-04-08",
+          title: "1차 지필평가 시험 범위 및 질의응답(Q&A) 안내",
+          summary: "1단원 전체 ~ 2단원 2절까지 출제됩니다. 시험 전 주 목요일 질문 시간을 운영합니다.",
+          body: [
+            "1차 지필평가(4월 말 예정) 시험 범위와 준비 방법을 안내합니다.",
+            "• 시험 범위: 교과서 12p ~ 78p, 배부 학습지 1~10호",
+            "• 출제 경향: 개념 확인 문항(기본), 자료 해석 및 그래프 분석 문항(응용), 서술형 3문항",
+            "• 질문 방법: 쉬는 시간 교무실 방문 또는 자료실의 온라인 익명 질문함에 질문을 남겨 주세요."
+          ],
+          attachments: []
+        }
+      ],
+      assessments: [
+        {
+          id: "assess-1",
+          title: "1차 수행평가: 주제 탐구 설계 및 보고서 작성",
+          status: "진행 중",
+          weight: "20% (20점)",
+          dueDate: "2027-04-16 (금) 23:59",
+          method: "수업 중 활동지 작성 + 구글 클래스룸 PDF 제출",
+          summary: "교과 핵심 개념과 연결된 실생활 문제를 선정하고 가설·탐구 방법·자료 분석 결과를 2쪽 내외 보고서로 정리합니다.",
+          checklist: [
+            { id: "a1-c1", text: "교과 단원과 연결된 탐구 주제 및 질문 확정하기" },
+            { id: "a1-c2", text: "참고 자료(논문·통계·실험 데이터) 최소 2건 이상 조사하기" },
+            { id: "a1-c3", text: "보고서 양식에 맞춰 탐구 과정과 결론 작성하기" },
+            { id: "a1-c4", text: "파일명 '학번_이름_탐구보고서.pdf'로 확인 후 제출하기" }
+          ],
+          rubric: [
+            { level: "상", desc: "탐구 질문이 교과 개념과 긴밀히 연결되어 있으며 신뢰할 수 있는 자료를 바탕으로 논리적 분석과 타당한 결론을 도출함." },
+            { level: "중", desc: "탐구 질문과 과정은 적절하나 자료 분석의 깊이나 근거 제시가 일부 부족함." },
+            { level: "하", desc: "기본 형식은 갖추었으나 교과 개념과의 연계성 및 탐구 결과 해석이 미흡함." }
+          ],
+          links: [
+            { label: "보고서 양식 다운로드", url: "" },
+            { label: "과제 제출함 열기", url: "" }
+          ]
+        },
+        {
+          id: "assess-2",
+          title: "2차 수행평가: 핵심 개념 3분 발표 및 동료 피드백",
+          status: "예정",
+          weight: "20% (20점)",
+          dueDate: "2027-05-28 (금) 수업 시간",
+          method: "모둠별 슬라이드 5장 이내 제작 후 구두 발표",
+          summary: "2단원 심화 주제를 선정하여 친구들이 이해하기 쉽게 3분 동안 발표하고 다른 모둠 발표에 피드백을 작성합니다.",
+          checklist: [
+            { id: "a2-c1", text: "모둠 내 역할 분담(자료조사·시각화·발표) 완료하기" },
+            { id: "a2-c2", text: "발표 슬라이드 5장 이내로 핵심만 간결하게 구성하기" },
+            { id: "a2-c3", text: "3분 시간 제한에 맞춰 리허설 1회 이상 해보기" },
+            { id: "a2-c4", text: "발표 전날까지 공유 폴더에 슬라이드 링크 등록하기" }
+          ],
+          rubric: [
+            { level: "상", desc: "핵심 개념을 오류 없이 명료하게 설명하고 시각 자료 활용과 시간 배분이 우수하며 동료 피드백이 구체적임." },
+            { level: "중", desc: "전반적인 내용 전달은 무난하나 시각 자료 구성이나 질의응답 대응이 다소 부족함." },
+            { level: "하", desc: "발표 내용의 핵심이 불분명하거나 대본을 그대로 읽는 수준에 그침." }
+          ],
+          links: [
+            { label: "발표 순서표 확인", url: "" },
+            { label: "동료 피드백 설문지", url: "" }
+          ]
+        }
+      ],
+      resources: [
+        { id: "res-1", category: "평가계획·서식", type: "PDF", title: "2027학년도 1학기 교과 평가계획서", desc: "지필·수행평가 비율, 채점 기준, 결시자 인정점 기준 문서입니다.", updated: "2027-03-03", url: "" },
+        { id: "res-2", category: "평가계획·서식", type: "서식", title: "1차 수행평가 탐구 보고서 양식", desc: "사본 만들기 후 작성하여 PDF로 변환해 제출해 주세요.", updated: "2027-03-18", url: "" },
+        { id: "res-3", category: "제출·소통", type: "링크", title: "구글 클래스룸 / 과제 제출방", desc: "수행평가 파일 제출 및 반별 공지 알림을 받는 공식 창구입니다.", updated: "2027-03-02", url: "" },
+        { id: "res-4", category: "제출·소통", type: "구글 폼", title: "수업 Q&A 및 익명 질문함", desc: "수업 중 이해가 안 된 개념이나 시험 관련 질문을 남겨 주세요.", updated: "2027-03-02", url: "" },
+        { id: "res-5", category: "수업 자료", type: "자료", title: "1단원 핵심 정리 학습지 모음 (1~5호)", desc: "결석했거나 학습지를 분실한 학생은 이곳에서 다시 출력해 사용하세요.", updated: "2027-03-25", url: "" },
+        { id: "res-6", category: "참고 링크", type: "참고", title: "탐구 보고서용 공공데이터 · 논문 검색 모음", desc: "KOSIS, RISS, 사이언스올 등 신뢰할 수 있는 참고 사이트 목록입니다.", updated: "2027-03-20", url: "" }
+      ],
+      schedule: [
+        { date: "2027-03-03", label: "3월 1주", type: "수업", title: "오리엔테이션 및 1학기 평가계획 안내", desc: "수업 규칙, 준비물, 평가 비율 안내" },
+        { date: "2027-03-26", label: "3월 4주", type: "수행평가", title: "1차 수행평가 주제 선정 및 계획서 점검", desc: "수업 시간 내 개별 피드백 진행" },
+        { date: "2027-04-16", label: "4월 3주", type: "수행평가", title: "1차 수행평가 보고서 최종 제출 마감", desc: "23:59까지 PDF 제출 완료" },
+        { date: "2027-04-28", label: "4월 5주", type: "지필평가", title: "1차 지필평가 (중간고사)", desc: "1단원 ~ 2단원 2절 범위 (30%)" },
+        { date: "2027-05-28", label: "5월 4주", type: "수행평가", title: "2차 수행평가 모둠 발표 및 동료 피드백", desc: "수업 시간 내 3분 발표 진행" },
+        { date: "2027-07-02", label: "7월 1주", type: "지필평가", title: "2차 지필평가 (기말고사)", desc: "2단원 3절 ~ 3단원 전체 (30%)" }
+      ]
+    };
+
+    const TEACHER_PROMPTS = [
+      "구글 시트 '기본정보'에서 과목명을 '통합과학', 담당 교사를 '홍길동 선생님'으로 바꿔 줘.",
+      "구글 시트 '공지사항'에 '4월 10일 실험 수업이니 실험복 지참' 고정 공지 행을 추가해 줘.",
+      "구글 시트 '수행평가'에서 1차 수행평가 마감일을 4월 23일로 수정해 줘.",
+      "구글 시트 '자료실'에 학습지 구글 드라이브 링크(https://...)를 넣어 줘.",
+      "구글 시트에 '일정' 행을 하나 추가해서 5월 15일 공개수업 일정을 반영해 줘."
+    ];
+
+    // =========================================================================
+    // 상태 관리
+    // =========================================================================
+    const STORAGE_KEY_CHECKS = "class_hub_sample_checks_v1";
+    const STORAGE_KEY_SHEET = "class_hub_custom_sheet_id_v1";
+
+    let SITE_DATA = cloneData(FALLBACK_DATA);
+
+    const state = {
+      sheetId: resolveInitialSheetId(),
+      syncStatus: "loading", // 'live' | 'fallback' | 'loading'
+      syncMessage: "",
+      activeTab: "notices",
+      noticeCategory: "전체",
+      noticeQuery: "",
+      resourceCategory: "전체",
+      resourceQuery: "",
+      scheduleType: "전체",
+      openRubrics: { "assess-1": true },
+      checks: loadChecks(),
+      currentModalCopyText: ""
+    };
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function resolveInitialSheetId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get("sheet");
+        if (fromUrl) return extractSheetId(fromUrl);
+      } catch (e) { /* ignore */ }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SHEET);
+        if (saved) return saved;
+      } catch (e) { /* ignore */ }
+      return DEFAULT_SHEET_ID;
+    }
+
+    function extractSheetId(input) {
+      const trimmed = String(input || "").trim();
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
+    }
+
+    function loadChecks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CHECKS);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecks() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(state.checks));
+      } catch (e) { /* ignore */ }
+    }
+
+    // =========================================================================
+    // CSV 파서 & 구글 시트 실시간 로더
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell !== ""));
+    }
+
+    async function fetchSheetTab(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      // 비공개 시트일 경우 구글 로그인 HTML 페이지가 반환되므로 감지
+      if (text.trim().startsWith("<!DOCTYPE html") || text.includes("accounts.google.com")) {
+        throw new Error("SHEET_PRIVATE");
+      }
+      return parseCSV(text);
+    }
+
+    function rowsToObjects(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = r[idx] !== undefined ? r[idx] : "";
+        });
+        return obj;
+      });
+    }
+
+    function parseEvalRatios(str) {
+      const colors = ["bg-slate-800", "bg-slate-500", "bg-sky-500", "bg-emerald-500", "bg-indigo-500"];
+      const parts = String(str || "").split("|").map(s => s.trim()).filter(Boolean);
+      const parsed = parts.map((p, idx) => {
+        const [label, pctStr] = p.split(":");
+        const pct = Number(String(pctStr || "").replace(/[^0-9.]/g, ""));
+        if (!label || !Number.isFinite(pct) || pct <= 0) return null;
+        return { label: label.trim(), pct, color: colors[idx % colors.length] };
+      }).filter(Boolean);
+      return parsed.length > 0 ? parsed : FALLBACK_DATA.evalRatios;
+    }
+
+    async function syncFromGoogleSheet(showFeedbackToast) {
+      setSyncUI("loading", "시트 불러오는 중...");
+      try {
+        const [metaRows, noticeRows, assessRows, resRows, schedRows] = await Promise.all([
+          fetchSheetTab(state.sheetId, SHEET_TABS.meta),
+          fetchSheetTab(state.sheetId, SHEET_TABS.notices),
+          fetchSheetTab(state.sheetId, SHEET_TABS.assessments),
+          fetchSheetTab(state.sheetId, SHEET_TABS.resources),
+          fetchSheetTab(state.sheetId, SHEET_TABS.schedule)
+        ]);
+
+        const nextData = cloneData(FALLBACK_DATA);
+
+        // 1. 기본정보
+        const metaMap = {};
+        rowsToObjects(metaRows).forEach(r => {
+          if (r["항목"]) metaMap[r["항목"]] = r["값"] || "";
+        });
+        if (metaMap["학년도_학기"]) nextData.meta.yearSemester = metaMap["학년도_학기"];
+        if (metaMap["페이지_제목"]) nextData.meta.subjectTitle = metaMap["페이지_제목"];
+        if (metaMap["담당_교사"]) nextData.meta.teacher = metaMap["담당_교사"];
+        if (metaMap["교무실"]) nextData.meta.office = metaMap["교무실"];
+        if (metaMap["마지막_업데이트"]) nextData.meta.lastUpdated = metaMap["마지막_업데이트"];
+        if (metaMap["평가비율"]) nextData.evalRatios = parseEvalRatios(metaMap["평가비율"]);
+
+        // 2. 공지사항
+        const parsedNotices = rowsToObjects(noticeRows)
+          .filter(r => r["제목"])
+          .map((r, idx) => {
+            const attachments = [];
+            if (r["첨부파일명"]) {
+              attachments.push({
+                label: r["첨부파일명"],
+                url: r["첨부링크"] || "",
+                type: r["첨부파일명"].toLowerCase().includes(".pdf") ? "PDF" : "첨부"
+              });
+            }
+            return {
+              id: `notice-${idx + 1}`,
+              category: r["카테고리"] || "수업안내",
+              pinned: String(r["고정"] || "").toUpperCase() === "Y",
+              showEvalChart: String(r["평가차트표시"] || "").toUpperCase() === "Y",
+              date: r["게시일"] || "",
+              title: r["제목"],
+              summary: r["요약"] || "",
+              body: String(r["본문"] || "").split(/\||\n/).map(p => p.trim()).filter(Boolean),
+              attachments
+            };
+          });
+        if (parsedNotices.length > 0) nextData.notices = parsedNotices;
+
+        // 3. 수행평가
+        const parsedAssessments = rowsToObjects(assessRows)
+          .filter(r => r["제목"])
+          .map((r, idx) => {
+            const checklist = String(r["체크리스트"] || "")
+              .split(/\||\n/)
+              .map(t => t.trim())
+              .filter(Boolean)
+              .map((text, cIdx) => ({ id: `a${idx + 1}-c${cIdx + 1}`, text }));
+            const rubric = [];
+            if (r["채점기준_상"]) rubric.push({ level: "상", desc: r["채점기준_상"] });
+            if (r["채점기준_중"]) rubric.push({ level: "중", desc: r["채점기준_중"] });
+            if (r["채점기준_하"]) rubric.push({ level: "하", desc: r["채점기준_하"] });
+            const links = [];
+            if (r["링크1_이름"]) links.push({ label: r["링크1_이름"], url: r["링크1_URL"] || "" });
+            if (r["링크2_이름"]) links.push({ label: r["링크2_이름"], url: r["링크2_URL"] || "" });
+            return {
+              id: `assess-${idx + 1}`,
+              status: r["상태"] || "진행 중",
+              title: r["제목"],
+              weight: r["반영비율"] || "",
+              dueDate: r["마감일"] || "",
+              method: r["제출방식"] || "",
+              summary: r["설명"] || "",
+              checklist,
+              rubric,
+              links
+            };
+          });
+        if (parsedAssessments.length > 0) nextData.assessments = parsedAssessments;
+
+        // 4. 자료실
+        const parsedResources = rowsToObjects(resRows)
+          .filter(r => r["제목"])
+          .map((r, idx) => ({
+            id: `res-${idx + 1}`,
+            category: r["카테고리"] || "수업 자료",
+            type: r["유형"] || "링크",
+            title: r["제목"],
+            desc: r["설명"] || "",
+            updated: r["업데이트일"] || "",
+            url: r["URL"] || ""
+          }));
+        if (parsedResources.length > 0) nextData.resources = parsedResources;
+
+        // 5. 일정
+        const parsedSchedule = rowsToObjects(schedRows)
+          .filter(r => r["제목"])
+          .map(r => ({
+            date: r["날짜"] || "",
+            label: r["주차"] || "",
+            type: r["구분"] || "수업",
+            title: r["제목"],
+            desc: r["설명"] || ""
+          }));
+        if (parsedSchedule.length > 0) nextData.schedule = parsedSchedule;
+
+        SITE_DATA = nextData;
+        renderAll();
+        setSyncUI("live", "구글 시트 실시간 연동 완료! 시트를 수정하면 새로고침 시 바로 반영됩니다.");
+        if (showFeedbackToast) showToast("구글 시트 최신 내용을 불러왔습니다.");
+      } catch (err) {
+        SITE_DATA = cloneData(FALLBACK_DATA);
+        renderAll();
+        setSyncUI(
+          "fallback",
+          "현재 기본 샘플을 표시 중입니다. 연결된 구글 시트의 공유를 '링크가 있는 모든 사용자(뷰어)'로 설정하면 실시간 자동 연동됩니다."
+        );
+        if (showFeedbackToast) showToast("시트가 비공개 상태이거나 접근할 수 없어 샘플을 표시합니다.");
+      }
+    }
+
+    function setSyncUI(status, message) {
+      state.syncStatus = status;
+      state.syncMessage = message;
+      const detailBadge = document.getElementById("sync-detail-badge");
+      const detailMsg = document.getElementById("sync-detail-message");
+
+      if (detailBadge) {
+        if (status === "live") {
+          detailBadge.className = "px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800";
+          detailBadge.textContent = "실시간 연동됨";
+        } else if (status === "loading") {
+          detailBadge.className = "px-2 py-0.5 rounded-full font-bold bg-sky-100 text-sky-800";
+          detailBadge.textContent = "불러오는 중";
+        } else {
+          detailBadge.className = "px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800";
+          detailBadge.textContent = "샘플 표시 중";
+        }
+      }
+      if (detailMsg && message) detailMsg.textContent = message;
+    }
+
+    // =========================================================================
+    // 유틸리티
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const text = document.getElementById("toast-message");
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg || "복사되었습니다.");
+        }).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg || "복사되었습니다.");
+      } catch (e) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isValidHttpUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
+    function getCategoryStyle(cat) {
+      const map = {
+        "평가계획": "bg-sky-100 text-sky-800",
+        "수업안내": "bg-emerald-100 text-emerald-800",
+        "수행평가": "bg-rose-100 text-rose-800",
+        "일정변경": "bg-amber-100 text-amber-800",
+        "지필평가": "bg-indigo-100 text-indigo-800",
+        "수업": "bg-slate-100 text-slate-700"
+      };
+      return map[cat] || "bg-slate-100 text-slate-700";
+    }
+
+    // =========================================================================
+    // 렌더링 함수
+    // =========================================================================
+    function renderAll() {
+      renderMeta();
+      renderNoticeFilters();
+      renderNotices();
+      renderAssessments();
+      renderResourceFilters();
+      renderResources();
+      renderScheduleFilters();
+      renderSchedule();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderMeta() {
+      const m = SITE_DATA.meta;
+      document.getElementById("badge-year").querySelector("span").textContent = m.yearSemester;
+      document.getElementById("site-title").textContent = m.subjectTitle;
+      document.getElementById("meta-teacher").querySelector("span").textContent = m.teacher;
+      document.getElementById("meta-office").querySelector("span").textContent = m.office;
+      document.getElementById("last-updated").textContent = m.lastUpdated;
+      document.getElementById("last-updated-top").textContent = m.lastUpdated;
+
+      const countStr = String(SITE_DATA.assessments.length);
+      document.getElementById("assessment-count-badge").textContent = countStr;
+      document.getElementById("assessment-count-badge-mobile").textContent = countStr;
+
+      const sheetUrl = `https://docs.google.com/spreadsheets/d/${state.sheetId}/edit`;
+      document.getElementById("link-open-sheet").href = sheetUrl;
+      document.getElementById("current-sheet-id-text").textContent = state.sheetId;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) {
+          btn.classList.add("tab-active");
+          btn.classList.remove("text-slate-600");
+        } else {
+          btn.classList.remove("tab-active");
+          btn.classList.add("text-slate-600");
+        }
+      });
+
+      document.querySelectorAll(".mobile-nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute("aria-current", active ? "page" : "false");
+        btn.classList.toggle("bottom-tab-active", active);
+        btn.classList.toggle("text-slate-500", !active);
+      });
+
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== "panel-" + tabName);
+      });
+
+      if (window.innerWidth < 640) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function renderNoticeFilters() {
+      const cats = ["전체", ...Array.from(new Set(SITE_DATA.notices.map(n => n.category)))];
+      const container = document.getElementById("notice-category-filters");
+      container.innerHTML = cats.map(cat => {
+        const active = state.noticeCategory === cat;
+        return `<button type="button" data-notice-cat="${escapeHtml(cat)}" class="px-3.5 py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+          active ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        }">${escapeHtml(cat)}</button>`;
+      }).join("");
+    }
+
+    function renderNotices() {
+      const q = state.noticeQuery.trim().toLowerCase();
+      const list = SITE_DATA.notices
+        .filter(n => state.noticeCategory === "전체" || n.category === state.noticeCategory)
+        .filter(n => !q || n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q) || n.body.join(" ").toLowerCase().includes(q))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+      const container = document.getElementById("notice-list");
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+            검색 조건에 맞는 공지사항이 없습니다.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(n => `
+        <article data-open-notice="${escapeHtml(n.id)}" class="cursor-pointer bg-white border ${n.pinned ? "border-sky-200" : "border-slate-200"} rounded-2xl p-4 hover:border-slate-300 active:scale-[0.995] transition">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${n.pinned ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white"><i data-lucide="pin" class="w-3 h-3"></i>고정</span>` : ""}
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getCategoryStyle(n.category)}">${escapeHtml(n.category)}</span>
+              ${n.attachments.length > 0 ? `<span class="inline-flex items-center gap-0.5 text-[11px] text-slate-500"><i data-lucide="paperclip" class="w-3 h-3"></i>${n.attachments.length}</span>` : ""}
+            </div>
+            <time class="text-xs text-slate-400">${escapeHtml(n.date.length >= 10 ? n.date.slice(5) : n.date)}</time>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(n.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(n.summary)}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          </div>
+        </article>
+      `).join("");
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAssessments() {
+      const container = document.getElementById("assessment-list");
+      container.innerHTML = SITE_DATA.assessments.map(a => {
+        const doneCount = a.checklist.filter(item => Boolean(state.checks[item.id])).length;
+        const total = a.checklist.length;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+        const rubricOpen = Boolean(state.openRubrics[a.id]);
+        const isActive = a.status.includes("진행") || a.status.includes("임박");
+        const badgeClass = isActive
+          ? "bg-rose-100 text-rose-800 border-rose-200"
+          : "bg-sky-100 text-sky-800 border-sky-200";
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+            <div class="p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">${escapeHtml(a.status)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(a.weight)}</span>
+                </div>
+                <div class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(a.dueDate)}</span>
+                </div>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(a.title)}</h3>
+              <p class="text-sm text-slate-600 mt-1 leading-relaxed">${escapeHtml(a.summary)}</p>
+
+              <div class="mt-3 flex items-start gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <i data-lucide="send" class="w-3.5 h-3.5 text-sky-600 mt-0.5 shrink-0"></i>
+                <span><strong>제출 방식:</strong> ${escapeHtml(a.method)}</span>
+              </div>
+
+              ${total > 0 ? `
+                <div class="mt-4 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <i data-lucide="list-checks" class="w-4 h-4 text-emerald-600"></i>
+                      자가 점검 체크리스트
+                    </span>
+                    <span class="text-xs font-bold ${pct === 100 ? "text-emerald-600" : "text-slate-600"}">${doneCount} / ${total} (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-2.5">
+                    <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                  <div class="space-y-1">
+                    ${a.checklist.map(item => {
+                      const checked = Boolean(state.checks[item.id]);
+                      return `
+                        <label class="flex items-start gap-3 cursor-pointer select-none text-sm py-2 px-2 rounded-xl hover:bg-white active:bg-slate-100 transition ${checked ? "text-slate-400 line-through" : "text-slate-800"}">
+                          <input type="checkbox" data-check-id="${escapeHtml(item.id)}" ${checked ? "checked" : ""} class="mt-0.5 w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                          <span class="leading-snug">${escapeHtml(item.text)}</span>
+                        </label>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
+                  ${a.links.map((lnk, idx) => `
+                    <button type="button" data-assess-link="${escapeHtml(a.id)}:${idx}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      <span>${escapeHtml(lnk.label)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+                ${a.rubric.length > 0 ? `
+                  <button type="button" data-toggle-rubric="${escapeHtml(a.id)}" class="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    <span>채점 기준표 ${rubricOpen ? "접기" : "보기"}</span>
+                    <i data-lucide="${rubricOpen ? "chevron-up" : "chevron-down"}" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+
+            ${a.rubric.length > 0 ? `
+              <div class="${rubricOpen ? "" : "hidden"} border-t border-slate-200 bg-slate-50 px-4 sm:px-5 py-4">
+                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">채점 기준표 (루브릭)</h4>
+                <div class="space-y-2">
+                  ${a.rubric.map(r => `
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 text-xs">
+                      <span class="font-bold text-slate-900 sm:w-16 shrink-0">${escapeHtml(r.level)}</span>
+                      <p class="text-slate-600 leading-relaxed">${escapeHtml(r.desc)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderResourceFilters() {
+      const cats = ["전체", ...Array.from(new Set(SITE_DATA.resources.map(r => r.category)))];
+      const container = document.getElementById("resource-category-filters");
+      container.innerHTML = cats.map(cat => {
+        const active = state.resourceCategory === cat;
+        return `<button type="button" data-resource-cat="${escapeHtml(cat)}" class="px-3.5 py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+          active ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        }">${escapeHtml(cat)}</button>`;
+      }).join("");
+    }
+
+    function renderResources() {
+      const q = state.resourceQuery.trim().toLowerCase();
+      const items = SITE_DATA.resources
+        .filter(r => state.resourceCategory === "전체" || r.category === state.resourceCategory)
+        .filter(r => !q || r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q));
+
+      const container = document.getElementById("resource-grid");
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="sm:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+            검색 조건에 맞는 자료나 링크가 없습니다.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(r => `
+        <button type="button" data-open-resource="${escapeHtml(r.id)}" class="text-left bg-white border border-slate-200 hover:border-sky-300 active:scale-[0.995] rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(r.category)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 text-sky-700">${escapeHtml(r.type)}</span>
+            </div>
+            <h3 class="text-[15px] font-bold text-slate-900 leading-snug">${escapeHtml(r.title)}</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(r.desc)}</p>
+          </div>
+          <div class="w-full flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs">
+            <span class="text-slate-400">${escapeHtml(r.updated)}</span>
+            <span class="inline-flex items-center gap-0.5 font-semibold text-sky-700">
+              <span>${isValidHttpUrl(r.url) ? "바로 열기" : "안내 보기"}</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </button>
+      `).join("");
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderScheduleFilters() {
+      const types = ["전체", "수업", "수행평가", "지필평가"];
+      const container = document.getElementById("schedule-type-filters");
+      container.innerHTML = types.map(t => {
+        const active = state.scheduleType === t;
+        return `<button type="button" data-schedule-type="${escapeHtml(t)}" class="px-3.5 py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+          active ? "bg-slate-900 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        }">${escapeHtml(t)}</button>`;
+      }).join("");
+    }
+
+    function renderSchedule() {
+      const items = SITE_DATA.schedule.filter(s => state.scheduleType === "전체" || s.type === state.scheduleType);
+      const container = document.getElementById("schedule-timeline");
+      container.innerHTML = items.map(s => `
+        <div class="flex gap-3 sm:gap-4 items-start">
+          <div class="w-16 sm:w-20 shrink-0 pt-0.5">
+            <div class="text-xs font-bold text-slate-900">${escapeHtml(s.label)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(s.date.length >= 10 ? s.date.slice(5) : s.date)}</div>
+          </div>
+          <div class="relative flex-1 pb-4 border-l-2 border-slate-200 pl-3.5 sm:pl-4 last:pb-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900 absolute -left-[6px] top-1.5 ring-4 ring-white"></span>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${getCategoryStyle(s.type)}">${escapeHtml(s.type)}</span>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(s.title)}</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(s.desc)}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // 모달 제어
+    // =========================================================================
+    function openDetailModal({ badgesHtml, title, meta, bodyHtml, copyPayload }) {
+      document.getElementById("modal-badges").innerHTML = badgesHtml || "";
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-meta").textContent = meta || "";
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      state.currentModalCopyText = copyPayload || title;
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function buildEvalChartHtml() {
+      const ratios = SITE_DATA.evalRatios || [];
+      if (ratios.length === 0) return "";
+      const bar = ratios.map(r => `<div class="${r.color} h-full" style="width:${r.pct}%" title="${escapeHtml(r.label)} ${r.pct}%"></div>`).join("");
+      const pills = ratios.map(r => `
+        <div class="flex items-center justify-between bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 text-xs">
+          <span class="flex items-center gap-1.5 text-slate-700 font-medium"><span class="w-2 h-2 rounded-full ${r.color}"></span>${escapeHtml(r.label)}</span>
+          <span class="font-bold text-slate-900">${r.pct}%</span>
+        </div>
+      `).join("");
+      return `
+        <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-slate-800 mb-2">평가 반영 비율 요약</div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-200 mb-2.5">${bar}</div>
+          <div class="grid grid-cols-2 gap-1.5">${pills}</div>
+        </div>
+      `;
+    }
+
+    function openNoticeById(id) {
+      const n = SITE_DATA.notices.find(item => item.id === id);
+      if (!n) return;
+      const badgesHtml = `
+        ${n.pinned ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white">고정</span>` : ""}
+        <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${getCategoryStyle(n.category)}">${escapeHtml(n.category)}</span>
+      `;
+      const evalChartHtml = n.showEvalChart ? buildEvalChartHtml() : "";
+      const attachHtml = n.attachments.length > 0 ? `
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-700 mb-2">첨부 파일</div>
+          <div class="space-y-2">
+            ${n.attachments.map(att => isValidHttpUrl(att.url) ? `
+              <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl px-3.5 py-2.5 text-xs transition">
+                <span class="font-semibold text-sky-900">${escapeHtml(att.label)}</span>
+                <span class="px-2 py-0.5 rounded bg-sky-600 text-white font-bold shrink-0">열기</span>
+              </a>
+            ` : `
+              <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+                <div>
+                  <div class="font-semibold text-slate-900">${escapeHtml(att.label)}</div>
+                  <div class="text-slate-500 mt-0.5">구글 시트 '공지사항' 탭의 첨부링크 열에 URL을 넣으면 바로 열립니다.</div>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold shrink-0">${escapeHtml(att.type)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const bodyHtml = evalChartHtml + n.body.map(p => `<p>${escapeHtml(p)}</p>`).join("") + attachHtml;
+      openDetailModal({
+        badgesHtml,
+        title: n.title,
+        meta: `게시일: ${n.date}`,
+        bodyHtml,
+        copyPayload: `[${n.category}] ${n.title}\n\n${n.body.join("\n")}`
+      });
+    }
+
+    function openResourceById(id) {
+      const r = SITE_DATA.resources.find(item => item.id === id);
+      if (!r) return;
+      if (isValidHttpUrl(r.url)) {
+        window.open(r.url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      openDetailModal({
+        badgesHtml: `
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${escapeHtml(r.category)}</span>
+          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-sky-50 text-sky-700">${escapeHtml(r.type)}</span>
+        `,
+        title: r.title,
+        meta: `최근 업데이트: ${r.updated}`,
+        bodyHtml: `
+          <p>${escapeHtml(r.desc)}</p>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+            <strong class="block font-bold mb-1">링크 연결 방법</strong>
+            구글 시트 <strong>'자료실'</strong> 탭의 <strong>URL</strong> 열에 구글 드라이브·클래스룸·설문지 링크를 입력하면 이 카드를 눌렀을 때 바로 열립니다.
+          </div>
+        `,
+        copyPayload: `${r.title} - ${r.desc}`
+      });
+    }
+
+    function openTeacherModal() {
+      const promptList = document.getElementById("prompt-examples");
+      promptList.innerHTML = TEACHER_PROMPTS.map((p, i) => `
+        <button type="button" data-copy-prompt="${i}" class="w-full text-left flex items-center justify-between gap-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-3 text-xs text-slate-800 transition">
+          <span class="leading-relaxed">"${escapeHtml(p)}"</span>
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+        </button>
+      `).join("");
+
+      document.getElementById("input-sheet-id").value = state.sheetId;
+      const modal = document.getElementById("teacher-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById("teacher-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 이벤트 바인딩
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll(".nav-tab, .mobile-nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // 숨겨진 교사 전용 진입: 연도 배지 5회 연속 탭 또는 Alt+Shift+T (또는 URL ?admin=1)
+      let secretTapCount = 0;
+      let secretTapTimer = null;
+      document.getElementById("badge-year").addEventListener("click", () => {
+        secretTapCount += 1;
+        clearTimeout(secretTapTimer);
+        if (secretTapCount >= 5) {
+          secretTapCount = 0;
+          openTeacherModal();
+          return;
+        }
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2200);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.altKey && e.shiftKey && e.key.toLowerCase() === "t") {
+          e.preventDefault();
+          openTeacherModal();
+        }
+      });
+
+      // Refresh & Change Sheet ID
+      document.getElementById("btn-refresh-sheet").addEventListener("click", () => {
+        syncFromGoogleSheet(true);
+      });
+      document.getElementById("btn-save-sheet-id").addEventListener("click", () => {
+        const raw = document.getElementById("input-sheet-id").value;
+        const parsedId = extractSheetId(raw);
+        if (!parsedId) {
+          showToast("올바른 구글 시트 URL 또는 ID를 입력해 주세요.");
+          return;
+        }
+        state.sheetId = parsedId;
+        try { localStorage.setItem(STORAGE_KEY_SHEET, parsedId); } catch (e) { /* ignore */ }
+        renderMeta();
+        syncFromGoogleSheet(true);
+      });
+
+      // Notice filters & search
+      document.getElementById("notice-category-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-notice-cat]");
+        if (!btn) return;
+        state.noticeCategory = btn.dataset.noticeCat;
+        renderNoticeFilters();
+        renderNotices();
+      });
+      document.getElementById("notice-search").addEventListener("input", e => {
+        state.noticeQuery = e.target.value;
+        renderNotices();
+      });
+      document.getElementById("notice-list").addEventListener("click", e => {
+        const target = e.target.closest("[data-open-notice]");
+        if (!target) return;
+        openNoticeById(target.dataset.openNotice);
+      });
+
+      // Assessments checklist, rubric toggle, link
+      document.getElementById("assessment-list").addEventListener("change", e => {
+        const cb = e.target.closest("[data-check-id]");
+        if (!cb) return;
+        state.checks[cb.dataset.checkId] = cb.checked;
+        saveChecks();
+        renderAssessments();
+      });
+      document.getElementById("assessment-list").addEventListener("click", e => {
+        const rubricBtn = e.target.closest("[data-toggle-rubric]");
+        if (rubricBtn) {
+          const id = rubricBtn.dataset.toggleRubric;
+          state.openRubrics[id] = !state.openRubrics[id];
+          renderAssessments();
+          return;
+        }
+        const linkBtn = e.target.closest("[data-assess-link]");
+        if (linkBtn) {
+          const [assessId, idxStr] = linkBtn.dataset.assessLink.split(":");
+          const assess = SITE_DATA.assessments.find(a => a.id === assessId);
+          const lnk = assess && assess.links[Number(idxStr)];
+          if (!lnk) return;
+          if (isValidHttpUrl(lnk.url)) {
+            window.open(lnk.url, "_blank", "noopener,noreferrer");
+            return;
+          }
+          openDetailModal({
+            badgesHtml: `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">수행평가 링크</span>`,
+            title: lnk.label,
+            meta: assess.title,
+            bodyHtml: `
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
+                <strong class="block font-bold mb-1">링크 연결 방법</strong>
+                구글 시트 <strong>'수행평가'</strong> 탭의 <strong>링크 URL</strong> 열에 실제 주소를 넣으면 이 버튼이 바로 해당 페이지로 이동합니다.
+              </div>
+            `,
+            copyPayload: `${assess.title} - ${lnk.label}`
+          });
+        }
+      });
+      document.getElementById("btn-reset-checks").addEventListener("click", () => {
+        state.checks = {};
+        saveChecks();
+        renderAssessments();
+        showToast("체크리스트를 초기화했습니다.");
+      });
+
+      // Resources filters & search
+      document.getElementById("resource-category-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-resource-cat]");
+        if (!btn) return;
+        state.resourceCategory = btn.dataset.resourceCat;
+        renderResourceFilters();
+        renderResources();
+      });
+      document.getElementById("resource-search").addEventListener("input", e => {
+        state.resourceQuery = e.target.value;
+        renderResources();
+      });
+      document.getElementById("resource-grid").addEventListener("click", e => {
+        const btn = e.target.closest("[data-open-resource]");
+        if (!btn) return;
+        openResourceById(btn.dataset.openResource);
+      });
+
+      // Schedule filter
+      document.getElementById("schedule-type-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-schedule-type]");
+        if (!btn) return;
+        state.scheduleType = btn.dataset.scheduleType;
+        renderScheduleFilters();
+        renderSchedule();
+      });
+
+      // Modals close & copy
+      document.getElementById("btn-close-modal").addEventListener("click", closeDetailModal);
+      document.getElementById("btn-close-modal-bottom").addEventListener("click", closeDetailModal);
+      document.getElementById("detail-modal").addEventListener("click", e => {
+        if (e.target.id === "detail-modal") closeDetailModal();
+      });
+      document.getElementById("btn-copy-modal-text").addEventListener("click", () => {
+        copyText(state.currentModalCopyText, "안내 내용이 복사되었습니다.");
+      });
+
+      document.getElementById("btn-close-teacher-modal").addEventListener("click", closeTeacherModal);
+      document.getElementById("btn-close-teacher-modal-bottom").addEventListener("click", closeTeacherModal);
+      document.getElementById("teacher-modal").addEventListener("click", e => {
+        if (e.target.id === "teacher-modal") closeTeacherModal();
+      });
+      document.getElementById("prompt-examples").addEventListener("click", e => {
+        const btn = e.target.closest("[data-copy-prompt]");
+        if (!btn) return;
+        const promptText = TEACHER_PROMPTS[Number(btn.dataset.copyPrompt)];
+        if (promptText) copyText(promptText, "요청 예시를 복사했습니다.");
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          closeDetailModal();
+          closeTeacherModal();
+        }
+      });
+    }
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+      bindEvents();
+      syncFromGoogleSheet(false);
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("admin") === "1") openTeacherModal();
+      } catch (e) { /* ignore */ }
+    });
+  </script>
+</body>
+</html>
