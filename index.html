@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2027학년도 교과 수업 안내 (구글 시트 자동 연동)</title>
+  <title>물리학 수업 안내</title>
+  <meta name="application-name" content="물리학 수업 안내" />
+  <meta name="apple-mobile-web-app-title" content="물리학 수업 안내" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -924,6 +932,7 @@
     function renderMeta() {
       const m = SITE_DATA.meta;
       document.getElementById("site-title").textContent = m.subjectTitle;
+      if (m.subjectTitle) document.title = m.subjectTitle;
       document.getElementById("meta-teacher").querySelector("span").textContent = m.teacher;
       document.getElementById("meta-office").querySelector("span").textContent = m.office;
       document.getElementById("last-updated").textContent = m.lastUpdated;
